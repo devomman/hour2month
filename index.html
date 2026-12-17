@@ -235,39 +235,147 @@
         </div>
     </div>
     <script>
-        function hourlytoMonthly() {
-            const num1 = document.getElementById("hourly").value;
-            const result1 = document.getElementById("result1");
-            result1.innerHTML = (730 * num1).toLocaleString("en-US", {
+        // Average month used by hosting price calculators: 365 * 24 / 12.
+        const HOURS_PER_MONTH = 730;
+
+        function parseAmount(input) {
+            const validity = input.validity;
+            if (validity && validity.badInput) {
+                return { ok: false, message: "Enter a valid number." };
+            }
+
+            const raw = input.value == null ? "" : String(input.value).trim();
+            if (raw === "") {
+                return { ok: false, message: "Enter an amount." };
+            }
+
+            const value = Number(raw);
+            if (!Number.isFinite(value)) {
+                return { ok: false, message: "Enter a valid number." };
+            }
+
+            const min = input.min == null || input.min === "" ? 0 : Number(input.min);
+            const max = input.max == null || input.max === "" ? Infinity : Number(input.max);
+            const lower = Number.isFinite(min) ? min : 0;
+            const upper = Number.isFinite(max) ? max : Infinity;
+
+            if ((validity && validity.rangeUnderflow) || value < lower) {
+                return {
+                    ok: false,
+                    message: lower === 0 ? "Enter a non-negative amount." : "Enter at least " + formatAmount(lower) + "."
+                };
+            }
+
+            if ((validity && validity.rangeOverflow) || value > upper) {
+                return { ok: false, message: "Enter at most " + formatAmount(upper) + "." };
+            }
+
+            return { ok: true, value: value };
+        }
+
+        function formatAmount(value) {
+            const amount = value === 0 ? 0 : value;
+            let formatted = amount.toLocaleString("en-US", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
+            });
+
+            if (amount !== 0 && Number(formatted.replace(/,/g, "")) === 0) {
+                let digits = Math.ceil(-Math.log10(Math.abs(amount))) + 1;
+                if (!Number.isFinite(digits) || digits < 2) {
+                    digits = 2;
+                }
+                digits = Math.min(digits, 8);
+                formatted = amount.toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: digits
+                });
+                if (Number(formatted.replace(/,/g, "")) === 0) {
+                    return amount.toExponential(2);
+                }
+            }
+
+            return formatted;
+        }
+
+        function showResult(input, result, text, isError) {
+            result.textContent = text;
+            if (isError) {
+                result.style.color = "#a40e26";
+                result.setAttribute("role", "alert");
+                input.setAttribute("aria-invalid", "true");
+                if (result.id) {
+                    input.setAttribute("aria-describedby", result.id);
+                }
+            } else {
+                result.style.color = "";
+                if (text) {
+                    result.setAttribute("role", "status");
+                } else {
+                    result.removeAttribute("role");
+                }
+                input.removeAttribute("aria-invalid");
+                input.removeAttribute("aria-describedby");
+            }
+
+            const dollar = result.previousElementSibling;
+            if (dollar && dollar.classList && dollar.classList.contains("dollah")) {
+                const hideDollar = Boolean(isError && text);
+                dollar.hidden = hideDollar;
+                // Author CSS sets `display` on these spans and beats the hidden attribute.
+                if (dollar.style) {
+                    dollar.style.display = hideDollar ? "none" : "";
+                }
+            }
+        }
+
+        function calculate(inputId, resultId, convert) {
+            const input = document.getElementById(inputId);
+            const result = document.getElementById(resultId);
+            const parsed = parseAmount(input);
+            if (!parsed.ok) {
+                showResult(input, result, parsed.message, true);
+                return;
+            }
+
+            const converted = convert(parsed.value);
+            if (!Number.isFinite(converted)) {
+                showResult(input, result, "Amount is too large to calculate.", true);
+                return;
+            }
+
+            showResult(input, result, formatAmount(converted), false);
+        }
+
+        function hourlytoMonthly() {
+            calculate("hourly", "result1", function (hourly) {
+                return hourly * HOURS_PER_MONTH;
             });
         }
 
         function monthlytoHourly() {
-            const num1 = document.getElementById("monthly").value;
-            const result2 = document.getElementById("result2");
-            result2.innerHTML = (num1 / 730).toLocaleString("en-US", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
+            calculate("monthly", "result2", function (monthly) {
+                return monthly / HOURS_PER_MONTH;
             });
         }
 
-        document.addEventListener("DOMContentLoaded", () => {
+        document.addEventListener("DOMContentLoaded", function () {
+            function bind(input, result, run) {
+                input.addEventListener("keydown", function (event) {
+                    if (event.key === "Enter") {
+                        event.preventDefault();
+                        run();
+                    }
+                });
+                input.addEventListener("input", function () {
+                    showResult(input, result, "", false);
+                });
+            }
+
             const hourlyInput = document.getElementById("hourly");
             const monthlyInput = document.getElementById("monthly");
-            hourlyInput.addEventListener("keyup", (event) => {
-                if (event.key === "Enter") {
-                    event.preventDefault();
-                    hourlytoMonthly();
-                }
-            });
-            monthlyInput.addEventListener("keyup", (event) => {
-                if (event.key === "Enter") {
-                    event.preventDefault();
-                    monthlytoHourly();
-                }
-            });
+            bind(hourlyInput, document.getElementById("result1"), hourlytoMonthly);
+            bind(monthlyInput, document.getElementById("result2"), monthlytoHourly);
         });
     </script>
 </body>
