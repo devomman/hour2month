@@ -1,0 +1,11 @@
+{
+  "name": "hour2month",
+  "private": true,
+  "description": "Convert an hourly cost to a monthly cost, and a monthly cost back to an hourly cost.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
