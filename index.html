@@ -1,234 +1,296 @@
 <!DOCTYPE html>
-
+<html lang="en">
 <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Hourly 2 Monthly Cost Calculator</title>
-    <meta content="Hourly 2 Monthly Cost Calculator" name="keywords">
-    <meta content="width=device-width,initial-scale=1" name="viewport">
-    <meta content="ie=edge" name="x-ua-compatible">
-    <meta content="Hourly 2 Monthly Cost Calculator" name="apple-mobile-web-app-title">
-    <meta content="Hourly 2 Monthly Cost Calculator" name="application-name">
-    <meta content="#ffffff" name="theme-color">
+    <meta name="description" content="Convert a cost per hour to a monthly cost, or a monthly cost to an hourly cost. A month is 730 hours.">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#ffffff">
     <link href="./favicon.ico" rel="icon" type="image/x-icon">
-
     <style>
-        body,
-        html {
-            padding: 0 .5rem;
-            margin: 0;
-            font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen, Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
-            font-size: 1rem;
-            max-height: 100vh
-        }
-
-        @media (min-width: 1200px) {
-
-            body,
-            html {
-                padding: 0;
-            }
-        }
-
-        a {
-            color: inherit;
-            text-decoration: none
+        :root {
+            color-scheme: light;
+            --text: #1f2328;
+            --bg: #ffffff;
+            --card: #f6f8fa;
+            --line: #d8dee4;
+            --border: #d0d7de;
+            --link: #0969da;
+            --button: #1a7f37;
+            --button-hover: #146c2e;
+            --button-active: #116329;
+            --focus: #0969da;
         }
 
         * {
-            box-sizing: border-box
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .skip-link {
+            position: absolute;
+            left: 0.75rem;
+            top: 0;
+            transform: translateY(-120%);
+            background: #fff;
+            color: var(--link);
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.25rem;
+        }
+
+        .skip-link:focus {
+            position: static;
+            display: inline-block;
+            margin: 0.75rem 1rem 0;
+            transform: none;
+        }
+
+        .col-sm-6 {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .page {
+            width: min(40rem, 100%);
+            margin: 0 auto;
+            padding: 2.5rem 1rem 3rem;
+        }
+
+        h1 {
+            margin: 0 0 0.75rem;
+            font-size: clamp(1.6rem, 4vw, 2rem);
+            line-height: 1.2;
+        }
+
+        h2 {
+            margin: 0 0 0.75rem;
+            font-size: 1.125rem;
+            line-height: 1.3;
         }
 
         p {
-            line-height: 1.5
+            margin: 0;
         }
 
-        .header {
-            display: block;
-            margin: 3rem 0
+        .lede {
+            margin-bottom: 1.5rem;
         }
 
         .calculator {
-            margin-bottom: 2rem
+            margin-bottom: 1.25rem;
         }
 
-        .calculator .hourstomonths {
-            background: #f6f8fa;
-            border: 1px solid #d8dee4;
-            border-radius: .25rem;
-            padding: 2rem 1rem
+        .hourstomonths {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 0.25rem;
+            padding: 1.25rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+        }
+
+        .control {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .currency {
+            font-weight: 700;
+        }
+
+        input[type="number"],
+        button {
+            font-family: inherit;
+            font-size: 1rem;
+            line-height: 1.5;
+            min-height: 2.75rem;
+        }
+
+        input[type="number"] {
+            flex: 1 1 8rem;
+            width: 100%;
+            min-width: 0;
+            padding: 0.5rem 0.75rem;
+            color: inherit;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 0.25rem;
+        }
+
+        input[type="number"]::placeholder {
+            color: #656d76;
+            opacity: 1;
+        }
+
+        button {
+            padding: 0.5rem 1rem;
+            color: #fff;
+            background: var(--button);
+            border: 1px solid rgba(27, 31, 36, 0.15);
+            border-radius: 0.25rem;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: var(--button-hover);
+        }
+
+        button:active {
+            background: var(--button-active);
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible {
+            outline: 2px solid var(--focus);
+            outline-offset: 2px;
+        }
+
+        input[type="number"]:focus-visible {
+            border-color: var(--focus);
+        }
+
+        #calculator:focus {
+            outline: none;
+        }
+
+        @media (max-width: 36rem) {
+            .control button {
+                flex: 1 1 100%;
+            }
+        }
+
+        .result-line {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.35rem 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .result-label,
+        .amount,
+        output {
+            font-weight: 700;
+        }
+
+        output {
+            overflow-wrap: anywhere;
+        }
+
+        .site-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem 1.5rem;
+            margin-top: 2rem;
+        }
+
+        a {
+            color: var(--link);
+            text-decoration: underline;
+            text-underline-offset: 0.15em;
+        }
+
+        a:visited {
+            color: var(--link);
         }
 
         .github {
-            display: flex;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-weight: 600;
+            text-decoration: none;
         }
 
-        @media (min-width: 768px) {
-            .github {
-                display: flex;
-                justify-content: flex-end;
-            }
-
-            .calculator .hourstomonths {
-                padding: 2rem;
-            }
+        .github:hover,
+        .github:focus-visible {
+            text-decoration: underline;
         }
 
-        .calculator .hourstomonths span {
-            display: inline-block;
-            margin: 0 0 0 .5rem
-        }
-
-        .calculator .hourstomonths .dollah {
-            font-weight: 700
-        }
-
-        .calculator .hourstomonths input[type=number] {
-            padding: .5rem 1rem;
-            border-radius: .25rem;
-            outline: 0;
-            font-size: 1rem;
-            border: 1px solid #d0d7de
-        }
-
-        .calculator .hourstomonths input[type=number]:focus {
-            border: 1px solid #0969da
-        }
-
-        .calculator .hourstomonths input[type=button] {
-            background: #2da44e;
-            border: 1px solid rgba(27, 31, 36, .15);
-            box-shadow: 0 1px 0 rgba(27, 31, 36, .1), inset 0 1px 0 rgba(255, 255, 255, .03);
-            padding: .5rem 1rem;
-            color: #fff;
-            border-radius: .25rem;
-            font-size: 1rem;
-            margin-left: .5rem;
-            cursor: pointer
-        }
-
-        .calculator .hourstomonths input[type=button]:hover {
-            background: #2c974b;
-            border: 1px solid rgba(27, 31, 36, .15)
-        }
-
-        .calculator .hourstomonths #result1,
-        .calculator .hourstomonths #result2 {
-            display: inline-block;
-            font-weight: 700
-        }
-
-        footer {
-            display: flex;
-            margin: 3rem 0;
-            width: 100%;
-        }
-
-        footer a {
-            color: #0969da;
-            margin-left: .25rem;
-        }
-
-        footer a:hover {
-            text-decoration: underline
-        }
-
-        footer p {
-            width: 100%;
-
-        }
-
-        footer .github {
+        .github img {
             display: block;
-            justify-content: flex-start;
-        }
-
-        @media (min-width: 768px) {
-
-            footer p {
-                display: flex;
-            }
-
-            footer .github {
-                display: flex;
-                justify-content: flex-end;
-                margin-left: auto;
-            }
-        }
-
-        .row {
-            display: -ms-flexbox;
-            display: flex;
-            -ms-flex-wrap: wrap;
-            flex-wrap: wrap
-        }
-
-        .col-sm-3,
-        .col-sm-6 {
-            position: relative;
-            width: 100%
-        }
-
-        @media (min-width: 768px) {
-            .col-sm-3 {
-                -ms-flex: 0 0 25%;
-                flex: 0 0 25%;
-                max-width: 25%
-            }
-
-            .col-sm-6 {
-                -ms-flex: 0 0 50%;
-                flex: 0 0 50%;
-                max-width: 50%
-            }
         }
     </style>
 </head>
-
 <body>
+    <a class="skip-link" href="#calculator">Skip to calculator</a>
     <div class="row">
-        <div class="col-sm-3">
-
-        </div>
         <div class="col-sm-6">
-            <section class="header">
-                <div class="container">
-                    <h1>Hourly 2 Monthly Cost Calculator</h1>
-                    <p>A Simple Tool to Convert the Hour 2 Monthly / Monthly to Hour Cost.</p>
-                </div>
+    <div class="page">
+        <main id="calculator" tabindex="-1">
+            <header class="page-header">
+                <h1>Hourly 2 Monthly Cost Calculator</h1>
+                <p class="lede">Convert an hourly cost to a monthly cost, or a monthly cost to an hourly cost. A month is 730 hours (365 days × 24 hours ÷ 12).</p>
+            </header>
+            <section class="calculator" aria-labelledby="hourly-heading">
+                <h2 id="hourly-heading">Hourly to monthly</h2>
+                <form class="hourstomonths" onsubmit="return false;">
+                    <div class="field">
+                        <label for="hourly">Cost per hour (USD)</label>
+                        <div class="control">
+                            <span class="currency" aria-hidden="true">$</span>
+                            <input id="hourly" name="hourly" type="number" inputmode="decimal" min="0" max="1000" step="0.000001" placeholder="0.05" autocomplete="off">
+                            <button type="button" onclick="hourlytoMonthly()">Calculate monthly cost</button>
+                        </div>
+                    </div>
+                    <p class="result-line">
+                        <span class="result-label">Monthly cost</span>
+                        <span class="amount"><span class="dollah" aria-hidden="true">$</span><output id="result1" for="hourly" aria-live="polite" aria-atomic="true"></output></span>
+                    </p>
+                </form>
             </section>
-            <section class="calculator">
-                <div class="container">
-                    <p>Hourly 2 monthly calculator</p>
-                    <form class="hourstomonths" onSubmit="return false;">Cost per hour:<span>$</span> <input id="hourly"
-                            max="1000" min="0" placeholder="0.05" step="0.000001" type="number"> <input
-                            onclick="hourlytoMonthly()" type="button" value="Calculate"><br><br>Monthly cost:<span
-                            class="dollah">$</span>
-                        <div id="result1"></div>
-                    </form>
-                </div>
+            <section class="calculator" aria-labelledby="monthly-heading">
+                <h2 id="monthly-heading">Monthly to hourly</h2>
+                <form class="hourstomonths" onsubmit="return false;">
+                    <div class="field">
+                        <label for="monthly">Cost per month (USD)</label>
+                        <div class="control">
+                            <span class="currency" aria-hidden="true">$</span>
+                            <input id="monthly" name="monthly" type="number" inputmode="decimal" min="0" max="100000" step="0.01" placeholder="35" autocomplete="off">
+                            <button type="button" onclick="monthlytoHourly()">Calculate hourly cost</button>
+                        </div>
+                    </div>
+                    <p class="result-line">
+                        <span class="result-label">Hourly cost</span>
+                        <span class="amount"><span class="dollah" aria-hidden="true">$</span><output id="result2" for="monthly" aria-live="polite" aria-atomic="true"></output></span>
+                    </p>
+                </form>
             </section>
-            <section class="calculator">
-                <div class="container">
-                    <p>Monthly 2 hourly calculator</p>
-                    <form class="hourstomonths" onSubmit="return false;">Cost per month:<span>$</span> <input
-                            id="monthly" max="100000" min="0" placeholder="35" step="0.01" type="number"> <input
-                            onclick="monthlytoHourly()" type="button" value="Calculate"><br><br>Hourly cost:<span
-                            class="dollah">$</span>
-                        <div id="result2"></div>
-                    </form>
-                </div>
-            </section>
-            <footer>
-                <p>&copy;
-                    <script>
-                        document.write(new Date().getFullYear())
-                    </script>
-                    Hourly to Monthly. Built by <a href="//devomman.com">devomman</a>. <a class="github"
-                        href="//devomman.github.io/hour2month"><img src="./github.svg"
-                            style="margin-right:.25rem;margin-left:auto">View
-                        on
-                        GitHub</a>
-                </p>
-            </footer>
+        </main>
+        <footer class="site-footer">
+            <p>&copy; <span id="copyright-year">2026</span> Hourly to Monthly. Built by <a href="https://devomman.com">devomman</a>.</p>
+            <a class="github" href="https://github.com/devomman/hour2month">
+                <img src="./github.svg" width="24" height="24" alt="">
+                View on GitHub
+            </a>
+        </footer>
+    </div>
+    <script>
+        document.getElementById("copyright-year").textContent = String(new Date().getFullYear());
+    </script>
         </div>
         <div class="col-sm-3">
 
